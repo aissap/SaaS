@@ -1,0 +1,34 @@
+<%- include('partials/head') %>
+
+<div class="page-head"><h1 class="page-title">Settings</h1></div>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<% if (providerStatus.email === 'dry-run' || providerStatus.sms === 'dry-run') { %>
+  <div class="alert alert-warn">
+    <strong>Test mode:</strong> no SMTP/Twilio credentials are set, so messages are recorded but not delivered.
+    Add credentials to <code>.env</code> to go live. Email is <%= providerStatus.email %>; SMS is <%= providerStatus.sms %>.
+  </div>
+<% } %>
+
+<form method="post" action="/app/settings" class="card form-grid">
+  <div class="card-head"><h2>Business &amp; reply details</h2></div>
+  <label>Business name (shown to customers)<input type="text" name="from_name" value="<%= settings.from_name || '' %>" placeholder="Bright Star Plumbing" /></label>
+  <label>From email<input type="email" name="from_email" value="<%= settings.from_email || '' %>" placeholder="billing@yourbusiness.com" /></label>
+  <label>Reply-to email<input type="email" name="reply_to" value="<%= settings.reply_to || '' %>" placeholder="you@yourbusiness.com" /></label>
+  <label>Google review link<input type="url" name="review_link" value="<%= settings.review_link || '' %>" placeholder="https://g.page/r/.../review" /></label>
+  <label>Online payment link<input type="url" name="payment_link" value="<%= settings.payment_link || '' %>" placeholder="https://buy.stripe.com/..." /></label>
+  <label>Currency<input type="text" name="currency" value="<%= settings.currency || 'USD' %>" /></label>
+
+  <div class="card-head"><h2>Follow-up schedule</h2></div>
+  <label>Reminder days after due date (comma separated)
+    <input type="text" name="reminder_offsets" value="<%= settings.reminder_offsets %>" placeholder="3,7,14" />
+  </label>
+  <div class="checks">
+    <label class="check"><input type="checkbox" name="email_enabled" value="1" <%= settings.email_enabled ? 'checked' : '' %> /> Send by email</label>
+    <label class="check"><input type="checkbox" name="sms_enabled" value="1" <%= settings.sms_enabled ? 'checked' : '' %> /> Send by SMS (Pro)</label>
+  </div>
+
+  <button class="btn" type="submit">Save settings</button>
+</form>
+
+<%- include('partials/foot') %>

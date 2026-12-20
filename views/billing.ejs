@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+
+<div class="page-head"><h1 class="page-title">Billing</h1></div>
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<div class="alert alert-info">
+  Current plan: <strong><%= user.plan %></strong>
+  <% if (user.plan === 'trial') { %> · <%= trialDaysLeft(user) %> day(s) left in trial<% } %>.
+  <% if (billingMode === 'mock') { %> Billing is in <strong>test mode</strong> (no Stripe keys) — choosing a plan activates instantly.<% } %>
+</div>
+
+<div class="plans">
+  <% Object.values(plans).forEach(function(plan){ %>
+    <div class="plan <%= user.plan === plan.key ? 'plan-current' : '' %>">
+      <h2><%= plan.name %></h2>
+      <div class="price"><%= formatMoney(plan.priceCents) %><span class="per">/month</span></div>
+      <ul class="features"><% plan.features.forEach(function(f){ %><li><%= f %></li><% }); %></ul>
+      <% if (user.plan === plan.key) { %>
+        <div class="pill pill-green">Current plan</div>
+      <% } else { %>
+        <form method="post" action="/billing/checkout">
+          <input type="hidden" name="plan" value="<%= plan.key %>" />
+          <button class="btn btn-block" type="submit">Switch to <%= plan.name %></button>
+        </form>
+      <% } %>
+    </div>
+  <% }); %>
+</div>
+
+<% if (user.plan === 'starter' || user.plan === 'pro') { %>
+  <form method="post" action="/billing/cancel" onsubmit="return confirm('Cancel your subscription?');" class="center">
+    <button class="link link-red" type="submit">Cancel subscription</button>
+  </form>
+<% } %>
+
+<%- include('partials/foot') %>

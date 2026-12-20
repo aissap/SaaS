@@ -1,0 +1,23 @@
+{
+  "name": "jobnudge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated payment chasing + review collection for small field-service businesses.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.14",
+    "stripe": "^16.8.0"
+  }
+}

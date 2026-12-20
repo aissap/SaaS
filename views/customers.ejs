@@ -1,0 +1,47 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <h1 class="page-title">Customers</h1>
+</div>
+
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h2>All customers</h2></div>
+    <% if (customers.length === 0) { %>
+      <p class="muted">No customers yet.</p>
+    <% } else { %>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Jobs</th><th>Owed</th><th></th></tr></thead>
+        <tbody>
+        <% customers.forEach(function(c){ %>
+          <tr>
+            <td><%= c.name %></td>
+            <td class="muted small"><%= c.email || '—' %></td>
+            <td class="muted small"><%= c.phone || '—' %></td>
+            <td><%= c.job_count %></td>
+            <td><%= formatMoney(c.owed) %></td>
+            <td class="row-actions">
+              <form method="post" action="/app/customers/<%= c.id %>/delete" class="inline" onsubmit="return confirm('Delete customer and their jobs?');"><button class="link link-red">Delete</button></form>
+            </td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="card">
+    <div class="card-head"><h2>Add a customer</h2></div>
+    <form method="post" action="/app/customers" class="stack">
+      <label>Name<input type="text" name="name" required placeholder="Dana Whitfield" /></label>
+      <label>Email<input type="email" name="email" placeholder="dana@example.com" /></label>
+      <label>Phone<input type="text" name="phone" placeholder="+15551234567" /></label>
+      <button class="btn btn-block" type="submit">Add customer</button>
+    </form>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

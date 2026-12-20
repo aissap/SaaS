@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <h1 class="page-title">Activity log</h1>
+  <p class="muted">Every message JobNudge has sent on your behalf.</p>
+</div>
+
+<section class="card">
+  <% if (messages.length === 0) { %>
+    <p class="muted">Nothing sent yet.</p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>When</th><th>Customer</th><th>Type</th><th>Channel</th><th>Status</th><th>Preview</th></tr></thead>
+      <tbody>
+      <% messages.forEach(function(m){ %>
+        <tr>
+          <td class="muted small"><%= new Date(m.created_at).toLocaleString() %></td>
+          <td><%= m.customer_name || '—' %></td>
+          <td><%= m.kind === 'reminder' ? 'Payment reminder' : 'Review request' %></td>
+          <td><%= m.channel %> <span class="muted small">(<%= m.provider %>)</span></td>
+          <td><span class="pill <%= m.status === 'sent' ? 'pill-green' : 'pill-red' %>"><%= m.status %></span></td>
+          <td class="muted small preview"><%= (m.subject || m.body || '').slice(0, 60) %></td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,19 @@
+<header class="nav">
+  <a class="brand" href="/">Job<span>Nudge</span></a>
+  <nav>
+    <% if (user) { %>
+      <a href="/app" class="<%= path === '/app' ? 'active' : '' %>">Dashboard</a>
+      <a href="/app/jobs" class="<%= path.indexOf('/app/jobs') === 0 ? 'active' : '' %>">Jobs</a>
+      <a href="/app/import" class="<%= path.indexOf('/app/import') === 0 ? 'active' : '' %>">Import</a>
+      <a href="/app/customers" class="<%= path.indexOf('/app/customers') === 0 ? 'active' : '' %>">Customers</a>
+      <a href="/app/messages" class="<%= path.indexOf('/app/messages') === 0 ? 'active' : '' %>">Activity</a>
+      <a href="/app/settings" class="<%= path.indexOf('/app/settings') === 0 ? 'active' : '' %>">Settings</a>
+      <a href="/billing" class="<%= path.indexOf('/billing') === 0 ? 'active' : '' %>">Billing</a>
+      <form method="post" action="/logout" class="inline"><button class="link">Log out</button></form>
+    <% } else { %>
+      <a href="/pricing" class="<%= path === '/pricing' ? 'active' : '' %>">Pricing</a>
+      <a href="/login">Log in</a>
+      <a class="btn btn-sm" href="/signup">Start free trial</a>
+    <% } %>
+  </nav>
+</header>

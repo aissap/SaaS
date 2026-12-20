@@ -1,0 +1,78 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <h1 class="page-title">Jobs</h1>
+  <a class="btn btn-ghost" href="/app/import">Import from CSV</a>
+</div>
+
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h2>Open &amp; recent jobs</h2></div>
+    <% if (jobs.length === 0) { %>
+      <p class="muted">No jobs yet. Add your first one on the right.</p>
+    <% } else { %>
+      <table class="table">
+        <thead><tr><th>Customer</th><th>Job</th><th>Amount</th><th>Due</th><th>Status</th><th>Chased</th><th></th></tr></thead>
+        <tbody>
+        <% jobs.forEach(function(j){ %>
+          <tr>
+            <td><%= j.customer_name %></td>
+            <td><%= j.title %></td>
+            <td><%= formatMoney(j.amount_cents, settings.currency) %></td>
+            <td>
+              <%= j.due_date ? new Date(j.due_date).toLocaleDateString() : '—' %>
+              <% if (j.status === 'unpaid' && j.overdueDays > 0) { %>
+                <span class="pill pill-amber"><%= j.overdueDays %>d late</span>
+              <% } %>
+            </td>
+            <td>
+              <span class="pill <%= j.status === 'paid' ? 'pill-green' : 'pill-amber' %>"><%= j.status %></span>
+              <% if (j.review_requested_at) { %><span class="pill pill-blue">review ✓</span><% } %>
+            </td>
+            <td class="muted small"><%= j.reminders_sent %> reminder(s)</td>
+            <td class="row-actions">
+              <% if (j.status === 'unpaid') { %>
+                <form method="post" action="/app/jobs/<%= j.id %>/remind" class="inline"><button class="link">Remind</button></form>
+                <form method="post" action="/app/jobs/<%= j.id %>/pay" class="inline"><button class="link link-green">Mark paid</button></form>
+              <% } else { %>
+                <form method="post" action="/app/jobs/<%= j.id %>/unpay" class="inline"><button class="link">Undo</button></form>
+              <% } %>
+              <form method="post" action="/app/jobs/<%= j.id %>/delete" class="inline" onsubmit="return confirm('Delete this job?');"><button class="link link-red">Delete</button></form>
+            </td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="card">
+    <div class="card-head"><h2>Add a job</h2></div>
+    <form method="post" action="/app/jobs" class="stack">
+      <label>Existing customer
+        <select name="customer_id">
+          <option value="">— New customer below —</option>
+          <% customers.forEach(function(c){ %><option value="<%= c.id %>"><%= c.name %></option><% }); %>
+        </select>
+      </label>
+      <fieldset>
+        <legend class="muted small">Or add a new customer</legend>
+        <label>Name<input type="text" name="customer_name" placeholder="Marcus Lee" /></label>
+        <label>Email<input type="email" name="customer_email" placeholder="marcus@example.com" /></label>
+        <label>Phone<input type="text" name="customer_phone" placeholder="+15551234567" /></label>
+      </fieldset>
+      <label>Job description<input type="text" name="title" placeholder="Water heater replacement" /></label>
+      <label>Amount
+        <div class="input-money"><span><%= settings.currency %></span><input type="number" step="0.01" min="0" name="amount" placeholder="420.00" /></div>
+      </label>
+      <label>Due date<input type="date" name="due_date" /></label>
+      <button class="btn btn-block" type="submit">Add job</button>
+    </form>
+    <p class="muted small">Reminders use your schedule: <%= settings.reminder_offsets %> days after the due date.</p>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

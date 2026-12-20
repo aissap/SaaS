@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+
+<div class="auth">
+  <h1>Start your 14-day free trial</h1>
+  <p class="muted">Full features. No credit card. We'll load sample data so you can see it working.</p>
+  <% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+  <form method="post" action="/signup" class="stack">
+    <label>Business name<input type="text" name="business_name" placeholder="Bright Star Plumbing" /></label>
+    <label>Email<input type="email" name="email" required autofocus /></label>
+    <label>Password<input type="password" name="password" minlength="8" required placeholder="At least 8 characters" /></label>
+    <button class="btn btn-block" type="submit">Create my account</button>
+  </form>
+  <p class="muted">Already have an account? <a href="/login">Log in</a></p>
+</div>
+
+<%- include('partials/foot') %>

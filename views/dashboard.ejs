@@ -1,0 +1,91 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="muted"><%= user.business_name || 'Your business' %></p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="/app/run-now" class="inline">
+      <button class="btn" type="submit">Run follow-up pass now</button>
+    </form>
+  </div>
+</div>
+
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<% if (user.plan === 'trial') { %>
+  <div class="alert alert-warn">
+    You're in your free trial — <strong><%= trialDaysLeft(user) %> day(s)</strong> left.
+    After it ends, automated follow-ups pause until you pick a plan.
+    <a href="/billing">Choose a plan →</a>
+  </div>
+<% } else if (user.plan === 'canceled') { %>
+  <div class="alert alert-err">
+    Your subscription is canceled, so follow-ups are paused. <a href="/billing">Reactivate →</a>
+  </div>
+<% } %>
+
+<div class="stats">
+  <div class="stat">
+    <span class="stat-label">Recovered with JobNudge</span>
+    <span class="stat-value"><%= formatMoney(data.recovered) %></span>
+    <span class="stat-sub">from jobs paid after a reminder</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Outstanding</span>
+    <span class="stat-value"><%= formatMoney(data.outstanding) %></span>
+    <span class="stat-sub"><%= data.outstandingCount %> unpaid job(s), <%= data.overdueCount %> overdue</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Reminders sent</span>
+    <span class="stat-value"><%= data.remindersSent %></span>
+    <span class="stat-sub">automated payment chases</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Reviews requested</span>
+    <span class="stat-value"><%= data.reviewsRequested %></span>
+    <span class="stat-sub"><%= data.paidCount %> jobs marked paid</span>
+  </div>
+</div>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent activity</h2>
+      <a class="muted small" href="/app/messages">View all →</a>
+    </div>
+    <% if (data.recentMessages.length === 0) { %>
+      <p class="muted">No messages yet. Add a job or run a follow-up pass.</p>
+    <% } else { %>
+      <table class="table">
+        <thead><tr><th>When</th><th>Customer</th><th>Type</th><th>Channel</th><th>Status</th></tr></thead>
+        <tbody>
+        <% data.recentMessages.forEach(function(m){ %>
+          <tr>
+            <td class="muted small"><%= new Date(m.created_at).toLocaleString() %></td>
+            <td><%= m.customer_name || '—' %></td>
+            <td><%= m.kind === 'reminder' ? 'Payment reminder' : 'Review request' %></td>
+            <td><%= m.channel %></td>
+            <td><span class="pill <%= m.status === 'sent' ? 'pill-green' : 'pill-red' %>"><%= m.status %></span></td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="card">
+    <div class="card-head"><h2>Quick actions</h2></div>
+    <p class="muted small">Outstanding balance: <strong><%= formatMoney(data.outstanding) %></strong></p>
+    <div class="stack-sm">
+      <a class="btn btn-block" href="/app/jobs">＋ Add a job</a>
+      <a class="btn btn-ghost btn-block" href="/app/customers">Add a customer</a>
+      <a class="btn btn-ghost btn-block" href="/app/settings">Review message settings</a>
+      <form method="post" action="/app/sample" class="inline"><button class="btn btn-ghost btn-block" type="submit">Load sample data</button></form>
+    </div>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>
