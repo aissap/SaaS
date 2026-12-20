@@ -1,6 +1,15 @@
 # JobNudge
 
+![Node](https://img.shields.io/badge/node-%3E%3D22.5-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Native deps](https://img.shields.io/badge/native%20deps-0-success)
+![Runs offline](https://img.shields.io/badge/dry--run%20default-on-informational)
+
 Automated payment chasing + review collection for small field-service businesses.
+
+**What you get:** automatic payment reminders that recover overdue invoices, review requests that
+fire the instant a job is paid, an ROI dashboard (dollars recovered, outstanding balance), and a
+trial → paid gate that pauses automations until the customer subscribes.
 
 Small service businesses (HVAC, plumbing, cleaning, landscaping, pest control, salons) finish a
 job, then forget to chase the invoice and forget to ask for a review. JobNudge does both
@@ -105,3 +114,7 @@ npm run seed && npm start &
 curl -s localhost:3000/health
 curl -s localhost:3000/metrics
 ```
+
+## License
+
+[MIT](LICENSE)
