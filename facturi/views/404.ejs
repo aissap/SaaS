@@ -1,0 +1,7 @@
+<%- include('partials/head') %>
+<div class="auth">
+  <h1><%= dir === 'rtl' ? 'الصفحة غير موجودة' : 'Page introuvable' %></h1>
+  <p class="muted"><%= dir === 'rtl' ? 'هذه الصفحة غير موجودة.' : 'Cette page n’existe pas.' %></p>
+  <a class="btn" href="/"><%= dir === 'rtl' ? 'الرئيسية' : 'Accueil' %></a>
+</div>
+<%- include('partials/foot') %>

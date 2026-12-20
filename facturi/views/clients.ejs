@@ -1,0 +1,61 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('nav.clients') %></h1>
+  <a class="btn btn-ghost" href="/app/import"><%= dir === 'rtl' ? 'استيراد من CSV' : 'Importer depuis CSV' %></a>
+</div>
+
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h2><%= t('client.all') %></h2></div>
+    <% if (clients.length === 0) { %>
+      <p class="muted"><%= dir === 'rtl' ? 'لا يوجد عملاء بعد.' : 'Aucun client pour le moment.' %></p>
+    <% } else { %>
+      <table class="table">
+        <thead><tr><th><%= t('common.name') %></th><th>ICE</th><th><%= t('common.phone') %></th><th><%= t('client.docs') %></th><th><%= t('client.owed') %></th><th></th></tr></thead>
+        <tbody>
+        <% clients.forEach(function(c){ %>
+          <tr>
+            <td><%= c.nom %></td>
+            <td class="muted small"><%= c.ice || '—' %></td>
+            <td class="muted small"><%= c.telephone || '—' %></td>
+            <td><%= c.doc_count %></td>
+            <td><%= formatMoney(c.owed) %></td>
+            <td class="row-actions">
+              <% if (c.telephone) { %>
+                <a class="link" target="_blank" href="<%= waLink(c.telephone, (dir === 'rtl' ? 'السلام عليكم ' : 'Bonjour ') + c.nom) %>">WhatsApp</a>
+              <% } %>
+              <form method="post" action="/app/clients/<%= c.id %>/delete" class="inline" onsubmit="return confirm('Supprimer ce client et ses documents ?');"><button class="link link-red"><%= t('common.delete') %></button></form>
+            </td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="card">
+    <div class="card-head"><h2><%= t('client.add') %></h2></div>
+    <form method="post" action="/app/clients" class="stack">
+      <label><%= t('client.nom') %><input type="text" name="nom" required placeholder="Café Al Bahja" /></label>
+      <div class="two-col">
+        <label>ICE<input type="text" name="ice" placeholder="001234567000012" /></label>
+        <label>IF<input type="text" name="if_number" placeholder="12345678" /></label>
+      </div>
+      <div class="two-col">
+        <label>RC<input type="text" name="rc" placeholder="12345" /></label>
+        <label>Patente<input type="text" name="patente" placeholder="34567890" /></label>
+      </div>
+      <label><%= t('common.address') %><input type="text" name="adresse" placeholder="Rue Ibn Batouta, Casablanca" /></label>
+      <label><%= t('set.phone') %><input type="text" name="telephone" placeholder="+212661000101" /></label>
+      <label><%= t('common.email') %><input type="email" name="email" placeholder="contact@example.ma" /></label>
+      <button class="btn btn-block" type="submit"><%= t('client.add') %></button>
+      <p class="muted small"><%= dir === 'rtl' ? 'ICE و IF اختياريان (خاصة بالمتقدمين في نظام المقاول الذاتي).' : 'ICE et IF sont optionnels (les auto-entrepreneurs peuvent ne pas les avoir).' %></p>
+    </form>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

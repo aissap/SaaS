@@ -1,0 +1,10 @@
+</main>
+<footer class="footer">
+  <div>© <%= new Date().getFullYear() %> Facturi — facturation &amp; relances pour artisans au Maroc.</div>
+  <div class="muted small">
+    <%= dir === 'rtl' ? 'الإرسال' : 'Envoi' %>: WhatsApp <%= providerStatus.whatsapp %> ·
+    e-mail <%= providerStatus.email %> · SMS <%= providerStatus.sms %> · billing <%= billingMode %>
+  </div>
+</footer>
+</body>
+</html>

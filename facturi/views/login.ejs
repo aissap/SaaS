@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+
+<div class="auth">
+  <h1><%= t('auth.loginTitle') %></h1>
+  <% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+  <% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+  <form method="post" action="/login" class="stack">
+    <label><%= t('common.email') %><input type="email" name="email" required autofocus /></label>
+    <label><%= t('auth.password') %><input type="password" name="password" required /></label>
+    <button class="btn btn-block" type="submit"><%= t('auth.submitLogin') %></button>
+  </form>
+  <p class="muted"><%= t('auth.newHere') %> <a href="/signup"><%= dir === 'rtl' ? 'ابدأ التجربة المجانية' : 'Commencez votre essai gratuit' %></a></p>
+  <p class="muted small">Démo : demo@facturi.ma / demo1234</p>
+</div>
+
+<%- include('partials/foot') %>

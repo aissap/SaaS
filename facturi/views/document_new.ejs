@@ -1,0 +1,72 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= docType === 'facture' ? t('doc.newFacture') : t('doc.newDevis') %></h1>
+  <a class="btn btn-ghost" href="/app/documents"><%= t('common.back') %></a>
+</div>
+
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+
+<form method="post" action="/app/documents" class="card form-grid" id="docForm">
+  <input type="hidden" name="type" value="<%= docType %>" />
+
+  <div class="card-head"><h2><%= t('common.client') %></h2></div>
+  <label><%= dir === 'rtl' ? 'عميل موجود' : 'Client existant' %>
+    <select name="client_id">
+      <option value=""><%= dir === 'rtl' ? '— عميل جديد أدناه —' : '— Nouveau client ci-dessous —' %></option>
+      <% clients.forEach(function(c){ %><option value="<%= c.id %>"><%= c.nom %></option><% }); %>
+    </select>
+  </label>
+  <fieldset>
+    <legend class="muted small"><%= dir === 'rtl' ? 'أو أضف عميلا جديدا' : 'Ou ajoutez un nouveau client' %></legend>
+    <label><%= t('client.nom') %><input type="text" name="client_nom" placeholder="Café Al Bahja" /></label>
+    <label><%= t('set.phone') %><input type="text" name="client_telephone" placeholder="+212661000101" /></label>
+    <label><%= t('common.email') %><input type="email" name="client_email" placeholder="contact@example.ma" /></label>
+    <label><%= t('common.address') %><input type="text" name="client_adresse" placeholder="Rue Ibn Batouta, Casablanca" /></label>
+  </fieldset>
+
+  <div class="card-head"><h2><%= t('doc.lines') %></h2></div>
+  <table class="table lines-table">
+    <thead><tr><th><%= t('doc.designation') %></th><th><%= t('doc.qty') %></th><th><%= t('doc.unit') %></th><th><%= t('doc.tva') %></th><th></th></tr></thead>
+    <tbody id="linesBody">
+      <% for (let i = 0; i < 3; i++) { %>
+      <tr>
+        <td><input type="text" name="designation" placeholder="<%= dir === 'rtl' ? 'البيان' : 'Designation' %>" /></td>
+        <td><input type="number" step="0.01" min="0" name="quantite" value="1" /></td>
+        <td><input type="number" step="0.01" min="0" name="prix_unitaire_ht" placeholder="0.00" /></td>
+        <td>
+          <select name="taux_tva">
+            <% [0,7,10,14,20].forEach(function(r){ %>
+              <option value="<%= r %>" <%= r === settings.default_tva ? 'selected' : '' %>><%= r %>%</option>
+            <% }); %>
+          </select>
+        </td>
+        <td><button type="button" class="link link-red" onclick="this.closest('tr').remove()">✕</button></td>
+      </tr>
+      <% } %>
+    </tbody>
+  </table>
+  <button type="button" class="btn btn-ghost btn-sm" id="addLine">＋ <%= t('doc.addLine') %></button>
+
+  <div class="card-head"><h2><%= t('common.date') %></h2></div>
+  <div class="two-col">
+    <label><%= t('doc.issueDate') %><input type="date" name="date_emission" value="<%= new Date().toISOString().slice(0,10) %>" /></label>
+    <label><%= docType === 'facture' ? t('doc.dueDate') : (dir === 'rtl' ? 'صلاحية' : 'Validité') %><input type="date" name="due_date" /></label>
+  </div>
+  <label><%= dir === 'rtl' ? 'ملاحظات' : 'Notes' %><textarea name="notes" rows="3" placeholder="<%= dir === 'rtl' ? 'شروط، ملاحظات...' : 'Conditions, notes…' %>"></textarea></label>
+
+  <button class="btn" type="submit"><%= t('doc.create') %></button>
+</form>
+
+<script>
+  document.getElementById('addLine').addEventListener('click', function () {
+    var tbody = document.getElementById('linesBody');
+    var clone = tbody.rows[0].cloneNode(true);
+    clone.querySelectorAll('input').forEach(function (el) {
+      if (el.name === 'quantite') el.value = '1'; else el.value = '';
+    });
+    tbody.appendChild(clone);
+  });
+</script>
+
+<%- include('partials/foot') %>

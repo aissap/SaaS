@@ -1,0 +1,39 @@
+<%- include('partials/head') %>
+
+<div class="page-head"><h1 class="page-title"><%= t('bill.title') %></h1></div>
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<div class="alert alert-info">
+  <%= t('bill.current') %> : <strong><%= user.plan %></strong>
+  <% if (user.plan === 'trial') { %> · <%= trialDaysLeft(user) %> <%= dir === 'rtl' ? 'يوم متبقٍ' : 'jour(s) restant(s)' %><% } %>.
+  <% if (billingMode === 'mock') { %> <%= dir === 'rtl' ? 'وضع الاختبار (بدون مفاتيح Stripe) — يتم التفعيل فورا.' : 'Mode test (sans clés Stripe) — l’activation est immédiate.' %><% } %>
+</div>
+
+<div class="plans">
+  <% Object.values(plans).forEach(function(plan){ %>
+    <div class="plan <%= user.plan === plan.key ? 'plan-current' : '' %>">
+      <h2><%= plan.name %></h2>
+      <div class="price"><%= plan.priceCents === 0 ? (dir === 'rtl' ? 'مجاني' : 'Gratuit') : formatMoney(plan.priceCents) %><% if (plan.priceCents > 0) { %><span class="per">/<%= dir === 'rtl' ? 'شهر' : 'mois' %></span><% } %></div>
+      <ul class="features"><% plan.features.forEach(function(f){ %><li><%= f %></li><% }); %></ul>
+      <% if (user.plan === plan.key) { %>
+        <div class="pill pill-green"><%= t('bill.current') %></div>
+      <% } else if (plan.priceCents === 0) { %>
+        <div class="pill pill-soft"><%= dir === 'rtl' ? 'متاح دائما' : 'Toujours disponible' %></div>
+      <% } else { %>
+        <form method="post" action="/billing/checkout">
+          <input type="hidden" name="plan" value="<%= plan.key %>" />
+          <button class="btn btn-block" type="submit"><%= t('bill.switch') %> <%= plan.name %></button>
+        </form>
+      <% } %>
+    </div>
+  <% }); %>
+</div>
+
+<% if (user.plan === 'pro' || user.plan === 'business') { %>
+  <form method="post" action="/billing/cancel" onsubmit="return confirm('Résilier votre abonnement ?');" class="center">
+    <button class="link link-red" type="submit"><%= t('bill.cancel') %></button>
+  </form>
+<% } %>
+
+<%- include('partials/foot') %>

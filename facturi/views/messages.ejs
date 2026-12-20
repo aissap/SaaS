@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('nav.activity') %></h1>
+  <p class="muted"><%= dir === 'rtl' ? 'كل التذكيرات التي أرسلتها Facturi نيابة عنك.' : 'Chaque relance envoyée par Facturi en votre nom.' %></p>
+</div>
+
+<section class="card">
+  <% if (messages.length === 0) { %>
+    <p class="muted"><%= dir === 'rtl' ? 'لا شيء بعد.' : 'Rien envoyé pour le moment.' %></p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th><%= t('common.date') %></th><th><%= t('common.client') %></th><th><%= t('doc.number') %></th><th><%= dir === 'rtl' ? 'القناة' : 'Canal' %></th><th><%= dir === 'rtl' ? 'اللغة' : 'Langue' %></th><th><%= t('common.status') %></th><th><%= dir === 'rtl' ? 'معاينة' : 'Aperçu' %></th></tr></thead>
+      <tbody>
+      <% messages.forEach(function(m){ %>
+        <tr>
+          <td class="muted small"><%= new Date(m.created_at).toLocaleString('fr-FR') %></td>
+          <td><%= m.client_nom || '—' %></td>
+          <td class="muted small"><%= m.doc_number || '—' %></td>
+          <td><%= m.channel %> <span class="muted small">(<%= m.provider %>)</span></td>
+          <td><span class="pill pill-soft"><%= m.lang === 'ar' ? 'AR' : 'FR' %></span></td>
+          <td><span class="pill <%= m.status === 'sent' ? 'pill-green' : 'pill-red' %>"><%= m.status %></span></td>
+          <td class="muted small preview"><%= (m.subject || m.body || '').slice(0, 60) %></td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/foot') %>

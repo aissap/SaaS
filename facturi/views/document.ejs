@@ -1,0 +1,169 @@
+<%- include('partials/head') %>
+
+<div class="page-head no-print">
+  <h1 class="page-title"><%= t('doc.' + doc.type) %> <span class="muted"><%= doc.number %></span></h1>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/app/documents"><%= t('common.back') %></a>
+    <a class="btn" target="_blank" href="<%= shareLink %>">💬 <%= t('common.share') %></a>
+    <button class="btn btn-ghost" onclick="window.print()"><%= t('common.print') %></button>
+  </div>
+</div>
+
+<% if (err) { %><div class="alert alert-err no-print"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok no-print"><%= msg %></div><% } %>
+
+<!-- -------- printable document -------- -->
+<div class="doc-sheet">
+  <header class="doc-head">
+    <div class="doc-company">
+      <div class="doc-logo"><%= settings.logo_text || settings.company_name || 'Facturi' %></div>
+      <div class="small">
+        <strong><%= settings.company_name || 'Mon entreprise' %></strong><br />
+        <%= settings.adresse || '' %><br />
+        <% if (settings.telephone) { %><%= t('common.phone') %> : <%= settings.telephone %><br /><% } %>
+        <% if (settings.from_email) { %><%= t('common.email') %> : <%= settings.from_email %><br /><% } %>
+        <span class="muted">
+          <% if (settings.ice) { %>ICE : <%= settings.ice %> · <% } %>
+          <% if (settings.if_number) { %>IF : <%= settings.if_number %> · <% } %>
+          <% if (settings.rc) { %>RC : <%= settings.rc %> · <% } %>
+          <% if (settings.patente) { %>Patente : <%= settings.patente %><% } %>
+        </span>
+      </div>
+    </div>
+    <div class="doc-title">
+      <h2><%= t('doc.' + doc.type).toUpperCase() %></h2>
+      <div class="doc-meta">
+        <div><span class="muted"><%= t('doc.number') %></span> <strong><%= doc.number %></strong></div>
+        <div><span class="muted"><%= t('doc.issueDate') %></span> <%= doc.date_emission ? new Date(doc.date_emission).toLocaleDateString('fr-FR') : '—' %></div>
+        <div><span class="muted"><%= t('doc.dueDate') %></span> <%= doc.due_date ? new Date(doc.due_date).toLocaleDateString('fr-FR') : '—' %></div>
+        <div><span class="muted"><%= t('common.status') %></span> <span class="pill pill-soft"><%= t('status.' + doc.status) %></span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="doc-client small">
+    <span class="muted"><%= t('common.client') %></span>
+    <div><strong><%= doc.client_nom %></strong></div>
+    <% if (doc.client_adresse) { %><div><%= doc.client_adresse %></div><% } %>
+    <% if (doc.client_telephone) { %><div><%= t('common.phone') %> : <%= doc.client_telephone %></div><% } %>
+    <div class="muted">
+      <% if (doc.client_ice) { %>ICE : <%= doc.client_ice %> · <% } %>
+      <% if (doc.client_if) { %>IF : <%= doc.client_if %> · <% } %>
+      <% if (doc.client_rc) { %>RC : <%= doc.client_rc %> · <% } %>
+      <% if (doc.client_patente) { %>Patente : <%= doc.client_patente %><% } %>
+    </div>
+  </section>
+
+  <table class="table doc-lines">
+    <thead><tr>
+      <th><%= t('doc.designation') %></th><th class="ta-r"><%= t('doc.qty') %></th>
+      <th class="ta-r"><%= t('doc.unit') %></th><th class="ta-r"><%= t('doc.tva') %></th><th class="ta-r"><%= t('doc.lineTotal') %></th>
+    </tr></thead>
+    <tbody>
+      <% doc.lines.forEach(function(l){ %>
+        <tr>
+          <td><%= l.designation %></td>
+          <td class="ta-r"><%= formatNumber(l.quantite, 2) %></td>
+          <td class="ta-r"><%= formatMoney(l.prix_unitaire_ht_cents) %></td>
+          <td class="ta-r"><%= formatNumber(l.taux_tva, 0) %>%</td>
+          <td class="ta-r"><%= formatMoney(l.total_ht_cents) %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+  <div class="doc-totals">
+    <div class="totals-box">
+      <div class="totals-row"><span><%= t('doc.totalHT') %></span><span><%= formatMoney(doc.total_ht_cents) %></span></div>
+      <div class="totals-row"><span><%= t('doc.totalTVA') %></span><span><%= formatMoney(doc.total_tva_cents) %></span></div>
+      <div class="totals-row grand"><span><%= t('doc.totalTTC') %></span><span><%= formatMoney(doc.total_ttc_cents) %></span></div>
+      <% if (doc.type === 'facture' && doc.paid > 0) { %>
+        <div class="totals-row"><span><%= t('doc.payments') %></span><span>-<%= formatMoney(doc.paid) %></span></div>
+        <div class="totals-row grand"><span><%= t('doc.balance') %></span><span><%= formatMoney(doc.balance) %></span></div>
+      <% } %>
+    </div>
+  </div>
+
+  <p class="doc-words small">
+    <span class="muted"><%= t('doc.amountInWords') %> :</span>
+    <strong><%= amountInWordsMAD(doc.type === 'facture' ? (doc.balance || doc.total_ttc_cents) : doc.total_ttc_cents, lang) %></strong>
+  </p>
+
+  <% if (doc.notes) { %><p class="doc-notes small muted"><%= doc.notes %></p><% } %>
+</div>
+<!-- -------- /printable document -------- -->
+
+<div class="split no-print">
+  <section class="card">
+    <div class="card-head"><h2><%= dir === 'rtl' ? 'إجراءات' : 'Actions' %></h2></div>
+    <div class="stack-sm">
+      <% if (doc.status === 'brouillon') { %>
+        <form method="post" action="/app/documents/<%= doc.id %>/status"><input type="hidden" name="status" value="envoye" /><button class="btn btn-block" type="submit"><%= t('doc.markSent') %></button></form>
+      <% } %>
+      <% if (doc.type === 'devis' && doc.status !== 'accepte') { %>
+        <form method="post" action="/app/documents/<%= doc.id %>/status"><input type="hidden" name="status" value="accepte" /><button class="btn btn-ghost btn-block" type="submit"><%= t('doc.markAccepted') %></button></form>
+      <% } %>
+      <% if (doc.type === 'devis') { %>
+        <form method="post" action="/app/documents/<%= doc.id %>/convert"><button class="btn btn-block" type="submit"><%= t('doc.convert') %></button></form>
+      <% } %>
+      <% if (doc.type === 'facture') { %>
+        <form method="post" action="/app/documents/<%= doc.id %>/status"><input type="hidden" name="status" value="impaye" /><button class="btn btn-ghost btn-block" type="submit"><%= t('doc.markUnpaid') %></button></form>
+        <form method="post" action="/app/documents/<%= doc.id %>/avoir"><button class="btn btn-ghost btn-block" type="submit"><%= t('doc.createAvoir') %></button></form>
+      <% } %>
+      <form method="post" action="/app/documents/<%= doc.id %>/remind"><button class="btn btn-ghost btn-block" type="submit"><%= t('doc.remindNow') %></button></form>
+      <% if (doc.type === 'facture' && doc.paid > 0) { %>
+        <a class="btn btn-ghost btn-block" href="/app/documents/<%= doc.id %>/quittance"><%= t('doc.quittance') %></a>
+      <% } %>
+      <form method="post" action="/app/documents/<%= doc.id %>/delete" onsubmit="return confirm('Supprimer ce document ?');"><button class="btn btn-ghost btn-block link-red" type="submit"><%= t('common.delete') %></button></form>
+    </div>
+  </section>
+
+  <section class="card">
+    <% if (doc.type === 'facture') { %>
+      <div class="card-head"><h2><%= t('doc.recordPayment') %></h2></div>
+      <p class="muted small"><%= t('doc.balance') %> : <strong><%= formatMoney(doc.balance) %></strong></p>
+      <% if (doc.balance > 0) { %>
+        <form method="post" action="/app/documents/<%= doc.id %>/payments" class="stack">
+          <label><%= t('common.amount') %>
+            <div class="input-money"><span>MAD</span><input type="number" step="0.01" min="0" name="amount" value="<%= (doc.balance / 100).toFixed(2) %>" /></div>
+          </label>
+          <label><%= dir === 'rtl' ? 'طريقة الدفع' : 'Moyen de paiement' %>
+            <select name="method">
+              <option value="especes"><%= t('method.especes') %></option>
+              <option value="cheque"><%= t('method.cheque') %></option>
+              <option value="virement"><%= t('method.virement') %></option>
+              <option value="cmi"><%= t('method.cmi') %></option>
+            </select>
+          </label>
+          <label><%= dir === 'rtl' ? 'مرجع / رقم' : 'Référence' %><input type="text" name="reference" placeholder="CHQ-12345" /></label>
+          <label><%= t('common.date') %><input type="date" name="paid_at" value="<%= new Date().toISOString().slice(0,10) %>" /></label>
+          <button class="btn btn-block" type="submit"><%= t('doc.recordPayment') %></button>
+        </form>
+      <% } else { %>
+        <div class="alert alert-ok"><%= t('status.paye') %> ✓ — <a href="/app/documents/<%= doc.id %>/quittance"><%= t('doc.quittance') %></a></div>
+      <% } %>
+
+      <% if (doc.payments.length) { %>
+        <table class="table">
+          <thead><tr><th><%= t('common.date') %></th><th><%= t('common.amount') %></th><th><%= dir === 'rtl' ? 'الطريقة' : 'Moyen' %></th></tr></thead>
+          <tbody>
+          <% doc.payments.forEach(function(p){ %>
+            <tr>
+              <td class="muted small"><%= new Date(p.paid_at).toLocaleDateString('fr-FR') %></td>
+              <td><%= formatMoney(p.amount_cents) %></td>
+              <td class="muted small"><%= t('method.' + p.method) %><%= p.reference ? ' · ' + p.reference : '' %></td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    <% } else { %>
+      <div class="card-head"><h2><%= t('common.share') %></h2></div>
+      <p class="muted small"><%= dir === 'rtl' ? 'أرسل ملخصا جاهزا إلى العميل عبر واتساب (بدون واجهة برمجية).' : 'Envoyez un résumé pré-rempli au client via WhatsApp (sans aucune API).' %></p>
+      <a class="btn btn-block" target="_blank" href="<%= shareLink %>">💬 <%= t('common.share') %></a>
+      <p class="muted small"><%= doc.client_telephone || (dir === 'rtl' ? 'لا يوجد رقم' : 'aucun numéro') %></p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/foot') %>

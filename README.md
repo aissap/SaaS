@@ -8,6 +8,7 @@ independently runnable, deployable, and documented.
 | Project | What it does | Stack | Status |
 |---------|--------------|-------|--------|
 | [**jobnudge**](jobnudge/) | Automated payment chasing + review collection for small field-service businesses | Node.js, Express, SQLite | v1 — running |
+| [**facturi**](facturi/) | Devis/facture + WhatsApp payment reminders for Moroccan artisans & auto-entrepreneurs (MAD, FR/AR, ICE/IF/TVA) | Node.js, Express, SQLite | v1 — running |
 
 ## Layout
 
@@ -16,8 +17,14 @@ SaaS/
 ├── README.md      ← you are here (repo index)
 ├── LICENSE        ← MIT, applies repo-wide
 ├── .gitignore
-└── jobnudge/      ← one product, fully self-contained
-    ├── README.md  ← product-specific setup, deploy, go-to-market
+├── jobnudge/      ← product 1 (field-service receivables)
+│   ├── README.md  ← product-specific setup, deploy, go-to-market
+│   ├── package.json
+│   ├── src/
+│   ├── views/
+│   └── ...
+└── facturi/       ← product 2 (Morocco devis/facture + reminders)
+    ├── README.md
     ├── package.json
     ├── src/
     ├── views/

@@ -1,0 +1,100 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><%= t('dash.title') %></h1>
+    <p class="muted"><%= user.business_name || 'Mon entreprise' %></p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/app/documents/new?type=devis"><%= t('doc.newDevis') %></a>
+    <form method="post" action="/app/run-now" class="inline">
+      <button class="btn" type="submit"><%= t('dash.runNow') %></button>
+    </form>
+  </div>
+</div>
+
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<% if (user.plan === 'trial') { %>
+  <div class="alert alert-warn">
+    <%= dir === 'rtl' ? 'أنت في فترة التجربة المجانية —' : 'Vous êtes en essai gratuit —' %>
+    <strong><%= trialDaysLeft(user) %> <%= dir === 'rtl' ? 'يوم' : 'jour(s)' %></strong>
+    <%= dir === 'rtl' ? 'متبقٍ. بعد انتهائها تتوقف التذكيرات الآلية.' : 'restant(s). Après, les relances automatiques s’arrêtent.' %>
+    <a href="/billing"><%= dir === 'rtl' ? 'اختر صيغة' : 'Choisir une formule' %> →</a>
+  </div>
+<% } else if (user.plan === 'canceled') { %>
+  <div class="alert alert-err">
+    <%= dir === 'rtl' ? 'اشتراكك مُلغى، لذا التذكيرات متوقفة.' : 'Votre abonnement est résilié, les relances sont en pause.' %>
+    <a href="/billing"><%= dir === 'rtl' ? 'إعادة التنشيط' : 'Réactiver' %> →</a>
+  </div>
+<% } else if (user.plan === 'free') { %>
+  <div class="alert alert-info">
+    <%= dir === 'rtl' ? 'الصيغة المجانية: حتى 5 مستندات شهريا، بدون تذكيرات آلية.' : 'Formule Gratuit : jusqu’à 5 documents/mois, sans relances automatiques.' %>
+    <a href="/billing"><%= dir === 'rtl' ? 'الترقية إلى Pro (79 درهم/شهر)' : 'Passer à Pro (79 MAD/mois)' %> →</a>
+  </div>
+<% } %>
+
+<div class="stats">
+  <div class="stat">
+    <span class="stat-label"><%= t('dash.received') %></span>
+    <span class="stat-value"><%= formatMoney(data.received) %></span>
+    <span class="stat-sub"><%= dir === 'rtl' ? 'كل الدفعات المسجلة' : 'toutes les factures encaissées' %></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label"><%= t('dash.outstanding') %></span>
+    <span class="stat-value"><%= formatMoney(data.outstanding) %></span>
+    <span class="stat-sub"><%= data.outstandingCount %> <%= t('dash.outstandingSub') %>, <%= data.overdueCount %> <%= dir === 'rtl' ? 'متأخرة' : 'en retard' %></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label"><%= t('dash.openQuotes') %></span>
+    <span class="stat-value"><%= formatMoney(data.openQuotes) %></span>
+    <span class="stat-sub"><%= t('dash.openQuotesSub') %></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label"><%= t('dash.reminders') %></span>
+    <span class="stat-value"><%= data.remindersSent %></span>
+    <span class="stat-sub"><%= t('dash.recovered') %> : <%= formatMoney(data.recovered) %></span>
+  </div>
+</div>
+
+<div class="split">
+  <section class="card">
+    <div class="card-head">
+      <h2><%= t('dash.recent') %></h2>
+      <a class="muted small" href="/app/messages"><%= dir === 'rtl' ? 'الكل' : 'Tout voir' %> →</a>
+    </div>
+    <% if (data.recentMessages.length === 0) { %>
+      <p class="muted"><%= t('dash.recentEmpty') %></p>
+    <% } else { %>
+      <table class="table">
+        <thead><tr><th><%= t('common.date') %></th><th><%= t('common.client') %></th><th><%= t('doc.number') %></th><th><%= dir === 'rtl' ? 'القناة' : 'Canal' %></th><th><%= t('common.status') %></th></tr></thead>
+        <tbody>
+        <% data.recentMessages.forEach(function(m){ %>
+          <tr>
+            <td class="muted small"><%= new Date(m.created_at).toLocaleString('fr-FR') %></td>
+            <td><%= m.client_nom || '—' %></td>
+            <td class="muted small"><%= m.doc_number || '—' %></td>
+            <td><%= m.channel %> <span class="muted small">(<%= m.lang || 'fr' %>)</span></td>
+            <td><span class="pill <%= m.status === 'sent' ? 'pill-green' : 'pill-red' %>"><%= m.status %></span></td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <aside class="card">
+    <div class="card-head"><h2><%= t('dash.quick') %></h2></div>
+    <p class="muted small"><%= dir === 'rtl' ? 'المبلغ المستحق:' : 'Solde en attente :' %> <strong><%= formatMoney(data.outstanding) %></strong></p>
+    <div class="stack-sm">
+      <a class="btn btn-block" href="/app/documents/new?type=devis"><%= t('doc.newDevis') %></a>
+      <a class="btn btn-ghost btn-block" href="/app/documents/new?type=facture"><%= t('doc.newFacture') %></a>
+      <a class="btn btn-ghost btn-block" href="/app/clients"><%= t('dash.newClient') %></a>
+      <a class="btn btn-ghost btn-block" href="/app/settings"><%= t('dash.reviewSettings') %></a>
+      <form method="post" action="/app/sample" class="inline"><button class="btn btn-ghost btn-block" type="submit"><%= t('dash.loadSample') %></button></form>
+    </div>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

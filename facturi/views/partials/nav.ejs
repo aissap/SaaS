@@ -1,0 +1,23 @@
+<header class="nav">
+  <a class="brand" href="/">Fact<span>uri</span></a>
+  <nav>
+    <% if (user) { %>
+      <a href="/app" class="<%= path === '/app' ? 'active' : '' %>"><%= t('nav.dashboard') %></a>
+      <a href="/app/documents" class="<%= path.indexOf('/app/documents') === 0 ? 'active' : '' %>"><%= t('nav.documents') %></a>
+      <a href="/app/clients" class="<%= path.indexOf('/app/clients') === 0 ? 'active' : '' %>"><%= t('nav.clients') %></a>
+      <a href="/app/messages" class="<%= path.indexOf('/app/messages') === 0 ? 'active' : '' %>"><%= t('nav.activity') %></a>
+      <a href="/app/settings" class="<%= path.indexOf('/app/settings') === 0 ? 'active' : '' %>"><%= t('nav.settings') %></a>
+      <a href="/billing" class="<%= path.indexOf('/billing') === 0 ? 'active' : '' %>"><%= t('nav.billing') %></a>
+      <form method="post" action="/app/lang" class="inline">
+        <input type="hidden" name="next" value="<%= path %>" />
+        <input type="hidden" name="lang" value="<%= lang === 'ar' ? 'fr' : 'ar' %>" />
+        <button class="link" type="submit" title="Changer de langue / تغيير اللغة"><%= lang === 'ar' ? 'FR' : 'AR' %></button>
+      </form>
+      <form method="post" action="/logout" class="inline"><button class="link"><%= t('nav.logout') %></button></form>
+    <% } else { %>
+      <a href="/pricing" class="<%= path === '/pricing' ? 'active' : '' %>"><%= t('nav.pricing') %></a>
+      <a href="/login"><%= t('nav.login') %></a>
+      <a class="btn btn-sm" href="/signup"><%= t('nav.trial') %></a>
+    <% } %>
+  </nav>
+</header>

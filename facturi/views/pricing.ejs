@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+
+<h1 class="page-title center">Des tarifs simples, pensés pour le Maroc</h1>
+<p class="lede center">En dirhams (MAD). Annulable à tout moment.</p>
+
+<div class="plans plans-3">
+  <% Object.values(plans).forEach(function(plan){ %>
+    <div class="plan">
+      <h2><%= plan.name %></h2>
+      <div class="price"><%= plan.priceCents === 0 ? 'Gratuit' : formatMoney(plan.priceCents) %><% if (plan.priceCents > 0) { %><span class="per">/mois</span><% } %></div>
+      <p class="muted"><%= plan.blurb %></p>
+      <ul class="features">
+        <% plan.features.forEach(function(f){ %><li><%= f %></li><% }); %>
+      </ul>
+      <% if (user) { %>
+        <% if (plan.priceCents === 0) { %>
+          <div class="pill pill-soft">Toujours disponible</div>
+        <% } else { %>
+          <form method="post" action="/billing/checkout">
+            <input type="hidden" name="plan" value="<%= plan.key %>" />
+            <button class="btn btn-block" type="submit">Choisir <%= plan.name %></button>
+          </form>
+        <% } %>
+      <% } else { %>
+        <a class="btn btn-block" href="/signup">Démarrer l’essai</a>
+      <% } %>
+    </div>
+  <% }); %>
+</div>
+
+<p class="center muted small">Chaque compte démarre par un essai gratuit de 14 jours — toutes les fonctions, sans carte.</p>
+
+<section class="section band">
+  <div class="roi">
+    <h2>Prêt pour la facturation électronique (DGI) 2027</h2>
+    <p>Numérotation séquentielle légale, mentions ICE / IF / RC / Patente, TVA structurée et
+    documents exportables : prenez de l’avance sur la réforme e-facture.</p>
+    <a class="btn btn-lg" href="/signup">Commencer</a>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

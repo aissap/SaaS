@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+
+<div class="auth">
+  <h1><%= t('auth.signupTitle') %></h1>
+  <p class="muted"><%= t('auth.trialNote') %></p>
+  <% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+  <form method="post" action="/signup" class="stack">
+    <label><%= t('auth.businessName') %><input type="text" name="business_name" placeholder="Atelier Casablanca" /></label>
+    <label><%= t('common.email') %><input type="email" name="email" required autofocus /></label>
+    <label><%= t('auth.password') %><input type="password" name="password" minlength="8" required placeholder="<%= dir === 'rtl' ? '8 أحرف على الأقل' : 'Au moins 8 caractères' %>" /></label>
+    <button class="btn btn-block" type="submit"><%= t('auth.submitSignup') %></button>
+  </form>
+  <p class="muted"><%= t('auth.haveAccount') %> <a href="/login"><%= t('nav.login') %></a></p>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,63 @@
+<%- include('partials/head') %>
+
+<div class="page-head"><h1 class="page-title"><%= t('set.title') %></h1></div>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<% if (providerStatus.email === 'dry-run' || providerStatus.sms === 'dry-run') { %>
+  <div class="alert alert-warn">
+    <strong><%= t('set.testMode') %> :</strong>
+    <%= dir === 'rtl' ? 'لا توجد بيانات SMTP/Twilio، لذا التذكيرات تُسجّل دون إرسال فعلي. أضف البيانات في .env للانتقال إلى الإنتاج.' : 'aucun identifiant SMTP/Twilio : les relances sont enregistrées mais non envoyées. Ajoutez les identifiants dans .env pour passer en production.' %>
+    (e-mail : <%= providerStatus.email %> · SMS : <%= providerStatus.sms %>)
+  </div>
+<% } %>
+
+<form method="post" action="/app/settings" class="card form-grid">
+  <div class="card-head"><h2><%= t('set.company') %></h2></div>
+  <label><%= t('set.companyName') %><input type="text" name="company_name" value="<%= settings.company_name || '' %>" placeholder="Atelier Casablanca" /></label>
+  <label><%= t('set.logoText') %><input type="text" name="logo_text" value="<%= settings.logo_text || '' %>" placeholder="ATELIER CASA" /></label>
+  <div class="two-col">
+    <label>ICE<input type="text" name="ice" value="<%= settings.ice || '' %>" placeholder="001987654000075" /></label>
+    <label>IF<input type="text" name="if_number" value="<%= settings.if_number || '' %>" placeholder="40218763" /></label>
+  </div>
+  <div class="two-col">
+    <label>RC<input type="text" name="rc" value="<%= settings.rc || '' %>" placeholder="452871" /></label>
+    <label>Patente<input type="text" name="patente" value="<%= settings.patente || '' %>" placeholder="81234567" /></label>
+  </div>
+  <label><%= t('set.address') %><input type="text" name="adresse" value="<%= settings.adresse || '' %>" placeholder="45 Rue Mohammed V, Casablanca" /></label>
+  <label><%= t('set.phone') %><input type="text" name="telephone" value="<%= settings.telephone || '' %>" placeholder="+212661234567" /></label>
+  <div class="two-col">
+    <label><%= t('set.fromEmail') %><input type="email" name="from_email" value="<%= settings.from_email || '' %>" placeholder="contact@ateliercasa.ma" /></label>
+    <label><%= t('set.replyTo') %><input type="email" name="reply_to" value="<%= settings.reply_to || '' %>" placeholder="contact@ateliercasa.ma" /></label>
+  </div>
+  <label><%= t('set.paymentLink') %><input type="url" name="payment_link" value="<%= settings.payment_link || '' %>" placeholder="https://..." /></label>
+
+  <div class="card-head"><h2><%= dir === 'rtl' ? 'الفوترة' : 'Facturation' %></h2></div>
+  <div class="two-col">
+    <label><%= t('set.defaultTva') %>
+      <select name="default_tva">
+        <% [0,7,10,14,20].forEach(function(r){ %>
+          <option value="<%= r %>" <%= Number(settings.default_tva) === r ? 'selected' : '' %>><%= r %>%</option>
+        <% }); %>
+      </select>
+    </label>
+    <label><%= t('set.lang') %>
+      <select name="lang">
+        <% Object.keys(LANGS).forEach(function(code){ %>
+          <option value="<%= code %>" <%= settings.lang === code ? 'selected' : '' %>><%= LANGS[code] %></option>
+        <% }); %>
+      </select>
+    </label>
+  </div>
+
+  <div class="card-head"><h2><%= t('set.schedule') %></h2></div>
+  <label><%= t('set.offsets') %><input type="text" name="reminder_offsets" value="<%= settings.reminder_offsets %>" placeholder="3,7,14" /></label>
+  <div class="checks">
+    <label class="check"><input type="checkbox" name="whatsapp_enabled" value="1" <%= settings.whatsapp_enabled ? 'checked' : '' %> /> <%= t('set.whatsappEnabled') %></label>
+    <label class="check"><input type="checkbox" name="email_enabled" value="1" <%= settings.email_enabled ? 'checked' : '' %> /> <%= t('set.emailEnabled') %></label>
+    <label class="check"><input type="checkbox" name="sms_enabled" value="1" <%= settings.sms_enabled ? 'checked' : '' %> /> <%= t('set.smsEnabled') %></label>
+  </div>
+
+  <button class="btn" type="submit"><%= t('common.save') %></button>
+</form>
+
+<%- include('partials/foot') %>

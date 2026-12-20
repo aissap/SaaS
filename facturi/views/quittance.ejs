@@ -1,0 +1,79 @@
+<%- include('partials/head') %>
+
+<div class="page-head no-print">
+  <h1 class="page-title"><%= t('doc.quittance') %></h1>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/app/documents/<%= doc.id %>"><%= t('common.back') %></a>
+    <button class="btn" onclick="window.print()"><%= t('common.print') %></button>
+  </div>
+</div>
+
+<div class="doc-sheet">
+  <header class="doc-head">
+    <div class="doc-company">
+      <div class="doc-logo"><%= settings.logo_text || settings.company_name || 'Facturi' %></div>
+      <div class="small">
+        <strong><%= settings.company_name || 'Mon entreprise' %></strong><br />
+        <%= settings.adresse || '' %><br />
+        <% if (settings.telephone) { %><%= t('common.phone') %> : <%= settings.telephone %><br /><% } %>
+        <span class="muted">
+          <% if (settings.ice) { %>ICE : <%= settings.ice %> · <% } %>
+          <% if (settings.if_number) { %>IF : <%= settings.if_number %> · <% } %>
+          <% if (settings.rc) { %>RC : <%= settings.rc %><% } %>
+        </span>
+      </div>
+    </div>
+    <div class="doc-title">
+      <h2><%= t('doc.quittance').toUpperCase() %></h2>
+      <div class="doc-meta">
+        <div><span class="muted"><%= t('doc.facture') %></span> <strong><%= doc.number %></strong></div>
+        <div><span class="muted"><%= t('common.date') %></span> <%= new Date(doc.paid_at || doc.date_emission).toLocaleDateString('fr-FR') %></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="doc-client small">
+    <span class="muted"><%= t('common.client') %></span>
+    <div><strong><%= doc.client_nom %></strong></div>
+    <% if (doc.client_adresse) { %><div><%= doc.client_adresse %></div><% } %>
+  </section>
+
+  <p>
+    <%= dir === 'rtl' ? 'أُدّي مبلغ' : 'Reçu la somme de' %>
+    <strong><%= formatMoney(doc.paid) %></strong>
+    <%= dir === 'rtl' ? 'على الفاتورة رقم' : 'au titre de la facture n°' %> <strong><%= doc.number %></strong>.
+  </p>
+
+  <table class="table doc-lines">
+    <thead><tr><th><%= t('common.date') %></th><th><%= t('common.amount') %></th><th><%= dir === 'rtl' ? 'الطريقة' : 'Moyen' %></th><th><%= dir === 'rtl' ? 'مرجع' : 'Référence' %></th></tr></thead>
+    <tbody>
+      <% doc.payments.forEach(function(p){ %>
+        <tr>
+          <td><%= new Date(p.paid_at).toLocaleDateString('fr-FR') %></td>
+          <td><%= formatMoney(p.amount_cents) %></td>
+          <td><%= t('method.' + p.method) %></td>
+          <td class="muted small"><%= p.reference || '—' %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+  <div class="doc-totals">
+    <div class="totals-box">
+      <div class="totals-row"><span><%= t('doc.totalTTC') %></span><span><%= formatMoney(doc.total_ttc_cents) %></span></div>
+      <div class="totals-row"><span><%= t('doc.payments') %></span><span><%= formatMoney(doc.paid) %></span></div>
+      <div class="totals-row grand"><span><%= t('doc.balance') %></span><span><%= formatMoney(doc.balance) %></span></div>
+    </div>
+  </div>
+
+  <p class="doc-words small">
+    <span class="muted"><%= dir === 'rtl' ? 'المبلغ دفعةً:' : 'Montant acquitté :' %></span>
+    <strong><%= amountInWordsMAD(doc.paid, lang) %></strong>
+  </p>
+
+  <p class="muted small doc-notes">
+    <%= dir === 'rtl' ? 'شكرا على ثقتكم.' : 'Merci pour votre confiance.' %>
+  </p>
+</div>
+
+<%- include('partials/foot') %>

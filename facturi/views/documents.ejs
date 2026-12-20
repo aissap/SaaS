@@ -1,0 +1,60 @@
+<%- include('partials/head') %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= t('nav.documents') %></h1>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/app/import"><%= dir === 'rtl' ? 'استيراد' : 'Importer' %></a>
+    <a class="btn" href="/app/documents/new?type=devis"><%= t('doc.newDevis') %></a>
+    <a class="btn" href="/app/documents/new?type=facture"><%= t('doc.newFacture') %></a>
+  </div>
+</div>
+
+<% if (err) { %><div class="alert alert-err"><%= err %></div><% } %>
+<% if (msg) { %><div class="alert alert-ok"><%= msg %></div><% } %>
+
+<div class="filters">
+  <a class="pill <%= !typeFilter ? 'pill-blue' : 'pill-soft' %>" href="/app/documents"><%= t('nav.documents') %></a>
+  <a class="pill <%= typeFilter === 'devis' ? 'pill-blue' : 'pill-soft' %>" href="/app/documents?type=devis"><%= t('doc.devis') %>s</a>
+  <a class="pill <%= typeFilter === 'facture' ? 'pill-blue' : 'pill-soft' %>" href="/app/documents?type=facture"><%= t('doc.facture') %>s</a>
+  <a class="pill <%= typeFilter === 'avoir' ? 'pill-blue' : 'pill-soft' %>" href="/app/documents?type=avoir"><%= t('doc.avoir') %></a>
+</div>
+
+<section class="card">
+  <% if (documents.length === 0) { %>
+    <p class="muted"><%= dir === 'rtl' ? 'لا توجد مستندات بعد.' : 'Aucun document pour le moment.' %></p>
+  <% } else { %>
+    <table class="table">
+      <thead><tr>
+        <th><%= t('doc.number') %></th><th><%= dir === 'rtl' ? 'النوع' : 'Type' %></th>
+        <th><%= t('common.client') %></th><th><%= t('common.date') %></th>
+        <th><%= t('doc.totalTTC') %></th><th><%= t('doc.balance') %></th>
+        <th><%= t('common.status') %></th><th></th>
+      </tr></thead>
+      <tbody>
+      <% documents.forEach(function(d){ %>
+        <tr>
+          <td><a href="/app/documents/<%= d.id %>"><strong><%= d.number %></strong></a></td>
+          <td><span class="pill pill-soft"><%= t('doc.' + d.type) %></span></td>
+          <td><%= d.client_nom %></td>
+          <td class="muted small"><%= d.date_emission ? new Date(d.date_emission).toLocaleDateString('fr-FR') : '—' %></td>
+          <td><%= formatMoney(d.total_ttc_cents) %></td>
+          <td>
+            <% if (d.type === 'facture' && d.balance > 0) { %><%= formatMoney(d.balance) %>
+            <% } else if (d.type === 'facture') { %><span class="pill pill-green"><%= t('status.paye') %></span>
+            <% } else { %>—<% } %>
+          </td>
+          <td>
+            <span class="pill <%= d.status === 'paye' ? 'pill-green' : (d.status === 'impaye' ? 'pill-red' : (d.status === 'brouillon' ? 'pill-soft' : 'pill-amber')) %>"><%= t('status.' + d.status) %></span>
+            <% if (d.overdueDays > 0 && d.status !== 'paye') { %><span class="pill pill-red"><%= d.overdueDays %>j</span><% } %>
+          </td>
+          <td class="row-actions">
+            <a class="link" href="/app/documents/<%= d.id %>"><%= dir === 'rtl' ? 'عرض' : 'Voir' %></a>
+          </td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/foot') %>
