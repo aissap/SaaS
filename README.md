@@ -9,6 +9,7 @@ independently runnable, deployable, and documented.
 |---------|--------------|-------|--------|
 | [**jobnudge**](jobnudge/) | Automated payment chasing + review collection for small field-service businesses | Node.js, Express, SQLite | v1 — running |
 | [**facturi**](facturi/) | Devis/facture + WhatsApp payment reminders for Moroccan artisans & auto-entrepreneurs (MAD, FR/AR, ICE/IF/TVA) | Node.js, Express, SQLite | v1 — running |
+| [**360view**](360view/) | Short-stay property management platform with 360° virtual tours, bookings, pricing & agency dashboard | Next.js 16, React 19, Tailwind v4, node:sqlite | v1 — initial |
 
 ## Layout
 
