@@ -21,6 +21,31 @@ export async function POST(req: Request): Promise<Response> {
   const body = await req.json();
   const agency = getAgency("agency_1");
   try {
+    const { getProperty, isDateAvailable, quotePrice } = await import("@/lib/data");
+    const property = getProperty(body.property_id);
+    if (!property) {
+      return NextResponse.json({ error: "Property not found" }, { status: 404 });
+    }
+    if (!body.check_in || !body.check_out) {
+      return NextResponse.json({ error: "check_in and check_out required" }, { status: 400 });
+    }
+    if (body.check_out <= body.check_in) {
+      return NextResponse.json({ error: "check_out must be after check_in" }, { status: 400 });
+    }
+    if (Number(body.guests) > property.max_guests) {
+      return NextResponse.json({ error: `This property allows a maximum of ${property.max_guests} guests` }, { status: 400 });
+    }
+    if (!isDateAvailable(body.property_id, body.check_in, body.check_out)) {
+      return NextResponse.json({ error: "Those dates are not available for this property" }, { status: 409 });
+    }
+    let quote = { base_price: 0, cleaning_fee: 0, total_price: 0, nights: 0 };
+    if (body.base_price === undefined) {
+      try {
+        quote = quotePrice(body.property_id, body.check_in, body.check_out, property.price_per_night);
+      } catch {
+        quote = { base_price: 0, cleaning_fee: 0, total_price: 0, nights: 0 };
+      }
+    }
     const booking = createBooking({
       property_id: body.property_id,
       agency_id: agency!.id,
@@ -30,11 +55,11 @@ export async function POST(req: Request): Promise<Response> {
       check_in: body.check_in,
       check_out: body.check_out,
       guests: Number(body.guests || 1),
-      nights: Number(body.nights || 0),
-      base_price: Number(body.base_price || 0),
-      cleaning_fee: Number(body.cleaning_fee || 0),
-      total_price: Number(body.total_price || 0),
-      currency: body.currency || "EUR",
+      nights: quote.nights || Number(body.nights || 0),
+      base_price: quote.base_price || Number(body.base_price || 0),
+      cleaning_fee: quote.cleaning_fee || Number(body.cleaning_fee || 0),
+      total_price: quote.total_price || Number(body.total_price || 0),
+      currency: body.currency || property.currency || "EUR",
       status: body.status || "pending",
       source: user ? "staff" : "guest",
       staff_user_id: user?.id,

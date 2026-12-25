@@ -89,6 +89,18 @@ export function PanoViewer({ scenes, hotspots, className, width = 800, height = 
       const cover = scenes.find((s) => s.is_cover) || scenes[0];
       if (!cover) return;
 
+      const buildHotspots = (sceneId: string) =>
+        hotspots
+          .filter((h) => h.scene_id === sceneId)
+          .map((h) => ({
+            pitch: h.pitch,
+            yaw: h.yaw,
+            type: h.type === "scene" ? "scene" : "info",
+            text: h.title || (h.type === "scene" ? "Next scene" : "Info"),
+            ...(h.type === "scene" && h.target_scene_id ? { targetSceneId: h.target_scene_id } : {}),
+            ...(h.type === "info" && h.content ? { content: h.content } : {}),
+          }));
+
       const pv = window.pannellum.viewer(containerRef.current, {
         type: "equirectangular",
         panorama: cover.image_url,
@@ -108,6 +120,10 @@ export function PanoViewer({ scenes, hotspots, className, width = 800, height = 
         autoLoad: true,
       });
 
+      if (buildHotspots(cover.id).length > 0) {
+        pv.addHotspot(buildHotspots(cover.id), cover.id);
+      }
+
       setViewer(pv);
       setLoaded(true);
 
@@ -115,6 +131,11 @@ export function PanoViewer({ scenes, hotspots, className, width = 800, height = 
         const active = pv.getScene?.();
         const scene = scenes.find((s) => s.id === active);
         setCurrentScene(scene ? scene.id : null);
+        setHotspotOpen(null);
+        if (scene) {
+          const hs = buildHotspots(scene.id);
+          if (hs.length > 0) pv.addHotspot(hs, scene.id);
+        }
       });
     });
 
@@ -125,7 +146,7 @@ export function PanoViewer({ scenes, hotspots, className, width = 800, height = 
       if (script) script.remove();
       if (link) link.remove();
     };
-  }, []);
+  }, [scenes, autoRotate]);
 
   const switchScene = (sceneId: string) => {
     if (!viewer) return;
@@ -133,6 +154,7 @@ export function PanoViewer({ scenes, hotspots, className, width = 800, height = 
     if (!scene) return;
     viewer.switchScene(scene.id);
     setCurrentScene(scene.id);
+    setHotspotOpen(null);
   };
 
   const handleHotspotClick = (hotspot: Hotspot) => {

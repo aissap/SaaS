@@ -1,4 +1,5 @@
 import { getDb, normalizeRow, normalizeRows, hashPassword } from "./db";
+export { quotePrice, isDateAvailable } from "./pricing";
 import type {
   Agency, User, Property, Scene, Hotspot, PropertyImage,
   PricingRule, Blackout, Booking, ActivityLog, MessageTemplate,
@@ -9,6 +10,24 @@ import type {
 export function getAgency(id: string): Agency | null {
   const row = getDb().prepare("SELECT * FROM agencies WHERE id = ?").get(id);
   return row ? normalizeRow<Agency>(row) : null;
+}
+
+export function updateAgency(id: string, input: Partial<Agency>): Agency {
+  const fields: string[] = [];
+  const params: unknown[] = [];
+  const set = (key: string, value: unknown) => { fields.push(`${key} = ?`); params.push(value); };
+  if (input.name !== undefined) set("name", input.name);
+  if (input.slug !== undefined) set("slug", input.slug);
+  if (input.description !== undefined) set("description", input.description);
+  if (input.currency !== undefined) set("currency", input.currency);
+  if (input.brand_color !== undefined) set("brand_color", input.brand_color);
+  if (input.logo_url !== undefined) set("logo_url", input.logo_url);
+  if (fields.length === 0) return getAgency(id)!;
+  params.push(id);
+  getDb().prepare(`UPDATE agencies SET ${fields.join(", ")} WHERE id = ?`).run(...params);
+  const a = getAgency(id);
+  if (!a) throw new Error("Agency not found");
+  return a;
 }
 
 export function getAgencyBySlug(slug: string): Agency | null {
@@ -115,7 +134,7 @@ export function updateProperty(id: string, input: Partial<Property>): Property {
   if (input.is_published !== undefined) set("is_published", input.is_published ? 1 : 0);
   set("updated_at", now);
   params.push(id);
-  getDb().prepare(`UPDATE properties SET ${fields.join(", ")}, updated_at = ? WHERE id = ?`).run(...params);
+  getDb().prepare(`UPDATE properties SET ${fields.join(", ")} WHERE id = ?`).run(...params);
   const p = getProperty(id);
   if (!p) throw new Error("Property not found");
   return p;

@@ -18,6 +18,7 @@ export default function PropertyWorkspace({ params }: { params: Promise<{ id: st
   const [property, setProperty] = React.useState<any>(null);
   const [scenes, setScenes] = React.useState<any[]>([]);
   const [images, setImages] = React.useState<any[]>([]);
+  const [hotspotsFlat, setHotspotsFlat] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
   const { show } = useToast();
 
@@ -43,6 +44,11 @@ export default function PropertyWorkspace({ params }: { params: Promise<{ id: st
         if (pRes.ok) setProperty((await pRes.json()).property);
         if (sRes.ok) setScenes((await sRes.json()).scenes);
         if (iRes.ok) setImages((await iRes.json()).images);
+        if (scenes.length) {
+          const cover = scenes.find((s) => s.is_cover) || scenes[0];
+          const hRes = await fetch(`/api/scenes/${cover.id}/hotspots`);
+          if (hRes.ok) setHotspotsFlat((await hRes.json()).hotspots || []);
+        }
       } catch (e) {
         console.error(e);
       } finally {
@@ -127,7 +133,7 @@ export default function PropertyWorkspace({ params }: { params: Promise<{ id: st
                 <Button variant="brand" size="sm">Add scene</Button>
               </div>
               <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 min-h-[500px]">
-                <PanoViewer scenes={scenes} hotspots={[]} height={450} width={800} />
+                <PanoViewer scenes={scenes} hotspots={hotspotsFlat} height={450} width={800} />
               </div>
               {scenes.length === 0 && (
                 <div className="py-10 text-center">

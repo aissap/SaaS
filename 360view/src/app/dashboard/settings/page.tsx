@@ -14,7 +14,7 @@ export default function SettingsPage(): React.JSX.Element {
   const { show } = useToast();
   const [agency, setAgency] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
-  const [form, setForm] = React.useState({ name: "", description: "", brand_color: "", currency: "" });
+  const [form, setForm] = React.useState({ name: "", description: "", brand_color: "", currency: "", logo_url: "" });
 
   React.useEffect(() => {
     let cancelled = false;
@@ -29,6 +29,7 @@ export default function SettingsPage(): React.JSX.Element {
             description: json.agency.description || "",
             brand_color: json.agency.brand_color,
             currency: json.agency.currency,
+            logo_url: json.agency.logo_url || "",
           });
         }
       } catch (e) {
@@ -42,7 +43,29 @@ export default function SettingsPage(): React.JSX.Element {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    show({ type: "success", title: "Settings saved", description: "Agency branding updated." });
+    try {
+      const res = await fetch("/api/agency", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          description: form.description,
+          currency: form.currency,
+          brand_color: form.brand_color || agency.brand_color,
+          logo_url: form.logo_url || agency.logo_url,
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setAgency(json.agency);
+        show({ type: "success", title: "Settings saved", description: "Agency branding updated." });
+      } else {
+        const err = await res.json().catch(() => ({}));
+        show({ type: "error", title: "Save failed", description: err.error || "Could not update branding." });
+      }
+    } catch {
+      show({ type: "error", title: "Save failed", description: "Something went wrong." });
+    }
   };
 
   if (loading) return <SettingsSkeleton />;

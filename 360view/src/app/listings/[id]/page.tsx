@@ -38,10 +38,16 @@ export default function ListingDetailPage({ params }: ListingDetailPageProps): R
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/api/properties/${propertyId}?with=scenes,images`);
-        if (!res.ok) throw new Error("Failed to load property");
-        const json = await res.json();
-        setData(json);
+        const [pRes, sRes, iRes] = await Promise.all([
+          fetch(`/api/properties/${propertyId}`),
+          fetch(`/api/properties/${propertyId}/scenes`),
+          fetch(`/api/properties/${propertyId}/images`),
+        ]);
+        if (!pRes.ok) throw new Error("Failed to load property");
+        const property = await pRes.json();
+        const scenes = sRes.ok ? (await sRes.json()).scenes || [] : [];
+        const images = iRes.ok ? (await iRes.json()).images || [] : [];
+        setData({ property, scenes, images });
       } catch (e) {
         console.error(e);
       } finally {
@@ -175,7 +181,7 @@ export default function ListingDetailPage({ params }: ListingDetailPageProps): R
                 <Input label="Guests" type="number" value={guests} min="1" max={property.max_guests} onChange={(e) => setGuests(Math.max(1, Math.min(property.max_guests, Number(e.target.value) || 1)))} />
                 {quote && (
                   <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                    <div className="flex justify-between text-sm mb-1"><span className="text-slate-500">Nightly × {quote.nights}</span><span>{formatCurrency(property.price_per_night * quote.nights, property.currency)}</span></div>
+                    <div className="flex justify-between text-sm mb-1"><span className="text-slate-500">Lodging × {quote.nights}</span><span>{formatCurrency(quote.base_price, property.currency)}</span></div>
                     <div className="flex justify-between text-sm mb-1"><span className="text-slate-500">Cleaning fee</span><span>{formatCurrency(quote.cleaning_fee, property.currency)}</span></div>
                     {quote.rule_name && <div className="flex justify-between text-xs text-slate-500 mb-3"><span>Rate: {quote.rule_name}</span><span>× {quote.multiplier_applied}</span></div>}
                     <div className="flex justify-between font-bold text-base pt-2 border-t"><span>Total</span><span>{formatCurrency(quote.total_price, property.currency)}</span></div>
